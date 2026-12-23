@@ -36,7 +36,13 @@ type CodeValues = z.infer<typeof codeSchema>;
  * Only existing accounts can sign in this way (`shouldCreateUser: false`);
  * new users still go through the sign-up page.
  */
-export function EmailCodeSignIn({ onSignedIn }: { onSignedIn: () => void }) {
+export function EmailCodeSignIn({
+  initialEmail = '',
+  onSignedIn,
+}: {
+  initialEmail?: string;
+  onSignedIn: () => void;
+}) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
@@ -44,7 +50,7 @@ export function EmailCodeSignIn({ onSignedIn }: { onSignedIn: () => void }) {
 
   const emailForm = useForm<EmailValues>({
     resolver: zodResolver(emailSchema),
-    defaultValues: { email: '' },
+    defaultValues: { email: initialEmail },
   });
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
@@ -61,7 +67,9 @@ export function EmailCodeSignIn({ onSignedIn }: { onSignedIn: () => void }) {
     setIsSending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { shouldCreateUser: false },
+      // If the email template still has a magic link, send it back to this
+      // site rather than the project's Site URL.
+      options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
     });
     setIsSending(false);
 

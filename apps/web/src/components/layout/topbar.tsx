@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, Menu, User as UserIcon } from 'lucide-react';
+import { KeyRound, LogOut, Menu, User as UserIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { ROLE_LABELS } from '@inventory/shared';
 
+import { ChangePasswordDialog } from '@/components/auth/change-password-dialog';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { supabase } from '@/lib/supabase';
 
 export function Topbar({ title }: { title: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const { user, profile, role } = useAuth();
   const navigate = useNavigate();
 
@@ -74,12 +76,17 @@ export function Topbar({ title }: { title: string }) {
             {role ? <Badge className="w-fit">{ROLE_LABELS[role]}</Badge> : null}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setChangePasswordOpen(true)}>
+            <KeyRound className="h-4 w-4" />
+            Change password
+          </DropdownMenuItem>
           <DropdownMenuItem onClick={signOut}>
             <LogOut className="h-4 w-4" />
             Sign out
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <ChangePasswordDialog open={changePasswordOpen} onOpenChange={setChangePasswordOpen} />
     </header>
   );
 }
