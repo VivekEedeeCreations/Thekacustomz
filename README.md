@@ -271,6 +271,15 @@ feature yet, so you can leave it undeployed.
    (Authentication → Sign In / Providers → _Allow new users to sign up_) so strangers who
    find the URL can't create accounts. Invite people from Authentication → Users instead.
 
+   **Passwordless sign-in (email code).** The login page also has an _Email code_ tab:
+   the user enters their email, receives a one-time code and types it in. It only works
+   for existing accounts — it never creates one. For the email to contain the code, open
+   Authentication → Emails → **Magic Link** and set the body to the contents of
+   `supabase/templates/magic_link.html` (the default template only has a link, not
+   `{{ .Token }}`). Code length and expiry are under Authentication → Providers → Email
+   (_Email OTP Length_, _Email OTP Expiration_). Supabase's built-in mailer sends only a
+   few emails an hour, so set up custom SMTP before your team relies on it.
+
 5. **On a phone**, open the site and use _Add to Home Screen_. HTTPS is what allows the
    camera scanner on the Scan and Dispatch pages to work.
 
