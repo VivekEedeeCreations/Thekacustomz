@@ -35,6 +35,12 @@ export const BARCODE_SYMBOLOGIES = [
 ] as const;
 export type BarcodeSymbology = (typeof BARCODE_SYMBOLOGIES)[number];
 
+export const BARCODE_KINDS = ['STANDARD', 'FNSKU'] as const;
+export type BarcodeKind = (typeof BARCODE_KINDS)[number];
+
+/** An Amazon FNSKU: 10 upper-case letters/digits (usually starting X00). */
+export const FNSKU_PATTERN = /^[A-Z0-9]{10}$/;
+
 /** Symbologies public.generate_ean13() and JsBarcode on the client both agree on. */
 export const SCANNABLE_1D_SYMBOLOGIES: BarcodeSymbology[] = [
   'EAN13',
