@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CalendarClock, PackageCheck, RotateCcw, Truck } from 'lucide-react';
 
 import { ChannelBadge } from '@/components/channel-badge';
+import { TONES, type SectionTone } from '@/components/layout/nav-items';
 import { EmptyState } from '@/components/empty-state';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,6 +48,8 @@ function OrderStat({
   icon: Icon,
   isLoading,
   to,
+  tone,
+  accent,
 }: {
   label: string;
   value: number;
@@ -54,13 +57,18 @@ function OrderStat({
   icon: typeof Truck;
   isLoading: boolean;
   to: string;
+  tone: SectionTone;
+  /** Left-border colour class, e.g. `border-l-amber-500`. */
+  accent: string;
 }) {
   return (
     <Link to={to} className="block rounded-lg focus-visible:outline-none focus-visible:ring-2">
-      <Card className="h-full transition-colors hover:bg-muted/40">
+      <Card className={cn('h-full border-l-4 transition-colors hover:bg-muted/40', accent)}>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-          <Icon className="h-4 w-4 text-muted-foreground" />
+          <span className={cn('flex h-8 w-8 items-center justify-center rounded-md', tone.chip)}>
+            <Icon className="h-4 w-4" />
+          </span>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -152,6 +160,8 @@ export function DashboardOrders() {
           icon={CalendarClock}
           isLoading={isLoading}
           to="/orders?tab=dispatch"
+          tone={TONES.amber}
+          accent="border-l-amber-500"
         />
         <OrderStat
           label="Dispatched (in transit)"
@@ -159,6 +169,8 @@ export function DashboardOrders() {
           icon={Truck}
           isLoading={isLoading}
           to="/orders"
+          tone={TONES.blue}
+          accent="border-l-blue-500"
         />
         <OrderStat
           label="Delivered"
@@ -167,6 +179,8 @@ export function DashboardOrders() {
           icon={PackageCheck}
           isLoading={isLoading}
           to="/orders"
+          tone={TONES.emerald}
+          accent="border-l-emerald-500"
         />
         <OrderStat
           label="Return window open"
@@ -175,6 +189,8 @@ export function DashboardOrders() {
           icon={RotateCcw}
           isLoading={isLoading}
           to="/orders?tab=returns"
+          tone={TONES.rose}
+          accent="border-l-rose-500"
         />
       </div>
 

@@ -3,6 +3,7 @@ import { AlertTriangle, MapPin, Package, Tags, Truck } from 'lucide-react';
 
 import { PageHeader } from '@/components/page-header';
 import { EmptyState } from '@/components/empty-state';
+import { TONES, type SectionTone } from '@/components/layout/nav-items';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -20,6 +21,7 @@ import { useLocations } from '@/features/locations/queries';
 import { useProducts } from '@/features/products/queries';
 import { useVendors } from '@/features/vendors/queries';
 import { formatQuantity } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
 import { DashboardOrders } from './dashboard-orders';
 
@@ -28,17 +30,24 @@ function StatCard({
   value,
   icon: Icon,
   isLoading,
+  tone,
+  accent,
 }: {
   label: string;
   value: number;
   icon: typeof Package;
   isLoading: boolean;
+  tone: SectionTone;
+  /** Left-border colour class, e.g. `border-l-violet-500`. */
+  accent: string;
 }) {
   return (
-    <Card>
+    <Card className={cn('border-l-4', accent)}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{label}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <span className={cn('flex h-8 w-8 items-center justify-center rounded-md', tone.chip)}>
+          <Icon className="h-4 w-4" />
+        </span>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -87,24 +96,32 @@ export function DashboardPage() {
           value={products?.length ?? 0}
           icon={Package}
           isLoading={productsLoading}
+          tone={TONES.violet}
+          accent="border-l-violet-500"
         />
         <StatCard
           label="Categories"
           value={categories?.length ?? 0}
           icon={Tags}
           isLoading={categoriesLoading}
+          tone={TONES.fuchsia}
+          accent="border-l-fuchsia-500"
         />
         <StatCard
           label="Vendors"
           value={vendors?.length ?? 0}
           icon={Truck}
           isLoading={vendorsLoading}
+          tone={TONES.amber}
+          accent="border-l-amber-500"
         />
         <StatCard
           label="Locations"
           value={locations?.length ?? 0}
           icon={MapPin}
           isLoading={locationsLoading}
+          tone={TONES.sky}
+          accent="border-l-sky-500"
         />
       </div>
 

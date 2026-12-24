@@ -14,6 +14,7 @@ const badgeVariants = cva(
         outline: 'text-foreground',
         success: 'border-transparent bg-emerald-600 text-white dark:bg-emerald-500',
         warning: 'border-transparent bg-amber-500 text-white dark:bg-amber-500',
+        info: 'border-transparent bg-sky-600 text-white dark:bg-sky-500',
       },
     },
     defaultVariants: { variant: 'default' },
