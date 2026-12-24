@@ -67,7 +67,10 @@ export function useProductVariants(productId: string | undefined) {
   });
 }
 
-/** All barcodes across all products/variants — used to pick a printable code per item. */
+/**
+ * All our own barcodes across all products/variants — used to pick a printable code per item.
+ * Amazon FNSKUs are left out: they are not printed on our labels.
+ */
 export function useAllBarcodes() {
   return useQuery({
     queryKey: ['barcodes', 'all'],
@@ -75,6 +78,7 @@ export function useAllBarcodes() {
       const { data, error } = await supabase
         .from('barcodes')
         .select('*')
+        .eq('kind', 'STANDARD')
         .order('is_primary', { ascending: false });
       if (error) throw error;
       return data;
@@ -92,7 +96,8 @@ export function useBarcodes(owner: BarcodeOwner | undefined) {
     queryKey: ['barcodes', key],
     queryFn: async (): Promise<Barcode[]> => {
       if (!owner) return [];
-      let query = supabase.from('barcodes').select('*');
+      // FNSKUs are managed on the product's FNSKU tab (useProductFnskus).
+      let query = supabase.from('barcodes').select('*').eq('kind', 'STANDARD');
       query = owner.variantId
         ? query.eq('variant_id', owner.variantId)
         : query.eq('product_id', owner.productId as string).is('variant_id', null);
@@ -101,6 +106,27 @@ export function useBarcodes(owner: BarcodeOwner | undefined) {
       return data;
     },
     enabled: !!owner,
+  });
+}
+
+/** Amazon FNSKUs mapped to a product itself or to any of its variants (SKUs). */
+export function useProductFnskus(productId: string | undefined, variantIds: string[]) {
+  return useQuery({
+    queryKey: ['barcodes', 'fnsku', productId, variantIds],
+    queryFn: async (): Promise<Barcode[]> => {
+      if (!productId) return [];
+      const owners = [`product_id.eq.${productId}`];
+      if (variantIds.length) owners.push(`variant_id.in.(${variantIds.join(',')})`);
+      const { data, error } = await supabase
+        .from('barcodes')
+        .select('*')
+        .eq('kind', 'FNSKU')
+        .or(owners.join(','))
+        .order('created_at');
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!productId,
   });
 }
 

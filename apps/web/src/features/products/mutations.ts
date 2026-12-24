@@ -483,6 +483,57 @@ export function useDeleteBarcode(owner: BarcodeOwner) {
 }
 
 // ---------------------------------------------------------------------------
+// Amazon FNSKUs (barcodes with kind = 'FNSKU', mapped to one SKU)
+// ---------------------------------------------------------------------------
+export function useCreateFnsku() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ fnsku, owner }: { fnsku: string; owner: BarcodeOwner }) => {
+      const { error } = await supabase.from('barcodes').insert({
+        barcode: fnsku,
+        symbology: 'CODE128',
+        kind: 'FNSKU',
+        product_id: owner.productId ?? null,
+        variant_id: owner.variantId ?? null,
+      });
+      if (error) {
+        if (isDuplicateBarcode(error)) {
+          throw new Error(`"${fnsku}" is already mapped to a SKU, or used as another barcode.`);
+        }
+        throw error;
+      }
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['barcodes'] }),
+  });
+}
+
+/** Moves an FNSKU to a different SKU of the same product. */
+export function useRemapFnsku() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, owner }: { id: string; owner: BarcodeOwner }) => {
+      const { error } = await supabase
+        .from('barcodes')
+        .update({ product_id: owner.productId ?? null, variant_id: owner.variantId ?? null })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['barcodes'] }),
+  });
+}
+
+export function useDeleteFnsku() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('barcodes').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['barcodes'] }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Images (Supabase Storage upload + product_images row)
 // ---------------------------------------------------------------------------
 function imageKey(owner: BarcodeOwner) {

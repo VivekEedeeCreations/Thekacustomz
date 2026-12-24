@@ -29,6 +29,7 @@ export type BarcodeSymbologyEnum =
   | 'QR'
   | 'DATAMATRIX'
   | 'OTHER';
+export type BarcodeKindEnum = 'STANDARD' | 'FNSKU';
 export type MovementTypeEnum =
   | 'PURCHASE'
   | 'SALE'
@@ -177,6 +178,7 @@ export interface Database {
           id: string;
           barcode: string;
           symbology: BarcodeSymbologyEnum;
+          kind: BarcodeKindEnum;
           product_id: string | null;
           variant_id: string | null;
           owner_key: string;
@@ -188,6 +190,7 @@ export interface Database {
           id?: string;
           barcode: string;
           symbology?: BarcodeSymbologyEnum;
+          kind?: BarcodeKindEnum;
           product_id?: string | null;
           variant_id?: string | null;
           is_primary?: boolean;
@@ -858,6 +861,7 @@ export interface Database {
       product_type: ProductTypeEnum;
       location_type: LocationTypeEnum;
       barcode_symbology: BarcodeSymbologyEnum;
+      barcode_kind: BarcodeKindEnum;
       movement_type: MovementTypeEnum;
       purchase_order_status: PurchaseOrderStatusEnum;
       sales_channel: SalesChannelEnum;

@@ -42,6 +42,7 @@ import {
 import { useProduct, useProductVariants } from '@/features/products/queries';
 
 import { BarcodeManager } from './barcode-manager';
+import { FnskuManager } from './fnsku-manager';
 import { ImageManager } from './image-manager';
 import { MergeProductDialog } from './merge-product-dialog';
 import { VariantManager } from './variant-manager';
@@ -457,6 +458,7 @@ export function ProductFormPage() {
               <TabsTrigger value="variants">Variants</TabsTrigger>
               <TabsTrigger value="barcodes">Barcodes</TabsTrigger>
               <TabsTrigger value="images">Images</TabsTrigger>
+              <TabsTrigger value="fnsku">FNSKU</TabsTrigger>
             </TabsList>
             <TabsContent value="variants">
               <VariantManager productId={product.id} />
@@ -466,6 +468,9 @@ export function ProductFormPage() {
             </TabsContent>
             <TabsContent value="images">
               <ImageManager owner={{ productId: product.id }} />
+            </TabsContent>
+            <TabsContent value="fnsku">
+              <FnskuManager productId={product.id} productSku={product.sku} />
             </TabsContent>
           </Tabs>
         </div>
